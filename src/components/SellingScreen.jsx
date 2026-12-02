@@ -31,6 +31,7 @@ const SellingScreen = ({ onEndDay }) => {
   const quantityInputRef = useRef(null);
   const searchInputRef = useRef(null);
   const cashInputRef = useRef(null);
+  const lastAddedProductIdRef = useRef(null);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
   const [productIndex, setProductIndex] = useState({});
   const [barcodeIndex, setBarcodeIndex] = useState({}); 
@@ -59,6 +60,20 @@ const SellingScreen = ({ onEndDay }) => {
       if (e.ctrlKey && !e.shiftKey && !e.altKey && cart.length > 0) {
         e.preventDefault();
         handlePrintSaveDirect();
+      }
+
+      // NEW: F2 focuses the quantity field of the last added item
+      if (e.key === 'F2') {
+        e.preventDefault();
+        const targetId =
+          (cart.find(i => i.productId === lastAddedProductIdRef.current)?.productId) ||
+          (cart.length > 0 ? cart[cart.length - 1].productId : null);
+        if (targetId) {
+          const qtyInput = document.getElementById(`qty-${targetId}`);
+          qtyInput?.focus();
+          qtyInput?.select();
+        }
+        return;
       }
       // Right Shift focuses Cash input
       if (e.code === 'ShiftRight') {
@@ -198,6 +213,7 @@ const SellingScreen = ({ onEndDay }) => {
       setCart([...cart, { ...product, quantity, customPrice: product.sellingPrice,isWholesale: false }]);
     }
     setSearchQuery(''); setSuggestions([]);
+    lastAddedProductIdRef.current = product.productId;
 
     // NEW: barcode scans keep focus on the search field, ready for the next scan.
     // Manual add (search/click) keeps the existing behaviour — focus the qty field.
